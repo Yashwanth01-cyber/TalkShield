@@ -106,7 +106,9 @@ $hasBackendChanges = @($actualPaths | Where-Object { $_ -like "backend\*" }).Cou
 $hasMobileChanges = @($actualPaths | Where-Object { $_ -like "mobile\*" }).Count -gt 0
 
 if ($hasBackendChanges) {
-    Invoke-CheckedCommand -Label "Backend tests" -Executable "python" -Arguments @("-m", "pytest") -WorkingDirectory (Join-Path $repoRoot "backend")
+    $venvPython = Join-Path $repoRoot "backend\.venv\Scripts\python.exe"
+    $pythonExecutable = if (Test-Path -LiteralPath $venvPython -PathType Leaf) { $venvPython } else { "python" }
+    Invoke-CheckedCommand -Label "Backend tests" -Executable $pythonExecutable -Arguments @("-m", "pytest") -WorkingDirectory (Join-Path $repoRoot "backend")
 }
 if ($hasMobileChanges) {
     Invoke-CheckedCommand -Label "Mobile tests" -Executable "npm" -Arguments @("test") -WorkingDirectory (Join-Path $repoRoot "mobile")
@@ -136,7 +138,7 @@ $developmentRef = @(& git ls-remote --heads origin refs/heads/development)
 if ($LASTEXITCODE -ne 0) { throw "Unable to check the remote development branch." }
 if ($developmentRef.Count -gt 0) {
     Invoke-CheckedCommand -Label "Fetch origin/development" -Executable "git" -Arguments @("fetch", "origin", "development") -WorkingDirectory $repoRoot
-    Invoke-CheckedCommand -Label "Verify remote development is an ancestor" -Executable "git" -Arguments @("merge-base", "--is-ancestor", "origin/development", "HEAD") -WorkingDirectory $repoRoot
+    Invoke-CheckedCommand -Label "Verify remote development is an ancestor" -Executable "git" -Arguments @("merge-base", "--is-ancestor", "FETCH_HEAD", "HEAD") -WorkingDirectory $repoRoot
 }
 
 Invoke-CheckedCommand -Label "Create task commit" -Executable "git" -Arguments @("commit", "-m", $CommitMessage) -WorkingDirectory $repoRoot
