@@ -1,0 +1,10 @@
+[project]
+name = "talkshield-backend"
+version = "0.1.0"
+description = "TalkShield privacy-first caller identification and fraud protection backend API."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"
